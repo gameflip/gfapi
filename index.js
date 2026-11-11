@@ -1,8 +1,7 @@
 'use strict';
 
-const Promise = require('bluebird');
 const Axios = require('axios');
-const Speakeasy = require('speakeasy');
+const OTPAuth = require('otpauth');
 const HttpErrors = require('http-errors');
 const Bunyan = require('bunyan');
 const QueryString = require('querystring');
@@ -300,7 +299,7 @@ const Util = {
      * Sleep for time in seconds (Usage: await GfApi.sleep(1))
      * @param delayInSeconds
      */
-    sleep: delayInSeconds => new Promise(callback => setTimeout(callback, delayInSeconds*1000))
+    sleep: delayInSeconds => new Promise(resolve => setTimeout(resolve, delayInSeconds * 1000))
 };
 
 class GfApi {
@@ -809,7 +808,8 @@ class GfApi {
     }
 
     _authorizationHeader() {
-        return `GFAPI ${this.apiKey}:${Speakeasy.totp(this.secret)}`;
+        let totp = new OTPAuth.TOTP(this.secret);
+        return `GFAPI ${this.apiKey}:${totp.generate()}`;
     }
 
     async _entry(text) {
